@@ -1,77 +1,163 @@
+﻿<!--
+  IQ Test · psychometric profile
+  @author dforek
+  https://t.me/dforek
+-->
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark light">
   <title>Тест интеллекта</title>
-  <link rel="stylesheet" href="./style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('iq-theme') || 'dark';</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <span class="masthead__title">Тест интеллекта</span>
-      <span class="masthead__meta">краткая форма · 15–20 заданий</span>
-    </header>
+  <div class="top-controls">
+    <a class="top-link mono" href="https://t.me/dforek" target="_blank" rel="noopener noreferrer">t.me/dforek</a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="true" aria-label="Сменить тему">
+      <span class="theme-toggle__mark" aria-hidden="true"></span>
+      <span class="mono" id="themeLabel">Тёмная</span>
+    </button>
+  </div>
 
+  <div class="shell">
     <main>
-      <section class="screen" id="intro">
-        <p class="kicker">Оценка общих способностей</p>
-        <h1 class="display">Проверка<br>интеллекта</h1>
-        <p class="lede">Задания на числа, слова, логику и пространственное мышление. Каждый запуск собирает новый набор вопросов. Прохождение занимает около пятнадцати минут.</p>
-        <form class="age" id="ageForm" novalidate>
-          <label class="age__label" for="age">Ваш возраст</label>
-          <div class="age__row">
-            <input id="age" name="age" type="number" min="5" max="90" inputmode="numeric" autocomplete="off" placeholder="18" required>
-            <button class="btn" type="submit">Начать</button>
+      <section class="screen intro" id="intro">
+        <div class="intro__main">
+          <h1 class="display">Когнитивный<br>профиль</h1>
+          <p class="lede"><span id="ledeCount">20</span> заданий на числовое, вербальное, логическое и пространственное мышление. На выходе — IQ и разбивка по доменам.</p>
+
+          <form class="start-form" id="startForm" novalidate>
+            <div class="field field--age">
+              <label class="field__label" for="age">Возраст</label>
+              <input class="field__input" id="age" name="age" type="number" min="5" max="90" inputmode="numeric" autocomplete="off" placeholder="18" required>
+            </div>
+            <div class="field field--count">
+              <label class="field__label" for="count">Вопросов</label>
+              <select class="field__input field__select" id="count" name="count">
+                <option value="20" selected>20</option>
+                <option value="25">25</option>
+                <option value="30">30</option>
+              </select>
+            </div>
+            <div class="field field--name">
+              <label class="field__label" for="name">Имя <span>необязательно</span></label>
+              <input class="field__input" id="name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="Для отчета">
+            </div>
+            <div class="start-form__action">
+              <button class="btn btn--primary" type="submit">Начать тест</button>
+              <span class="start-form__hint mono" id="timeHint">≈ 12 МИН</span>
+            </div>
+            <p class="form-error" id="startError" role="alert" hidden></p>
+          </form>
+        </div>
+
+        <aside class="intro__aside">
+          <div class="spec">
+            <div class="spec__row"><span>Задания</span><span class="mono" id="specCount">20</span></div>
+            <div class="spec__row"><span>Домены</span><span class="mono">04</span></div>
+            <div class="spec__row"><span>Модель</span><span class="mono">3PL IRT</span></div>
+            <div class="spec__row"><span>Оценка</span><span class="mono">θ → IQ</span></div>
           </div>
-          <p class="hint">От возраста зависит сложность заданий и нормы оценки.</p>
-          <p class="error" id="introError" hidden></p>
-        </form>
+          <p class="intro__note">Возраст влияет на уровень заданий и нормы. Данные не покидают браузер.</p>
+        </aside>
+
+        <div class="domain-index">
+          <div class="domain-index__item"><span class="mono">01</span><span>Числовой</span></div>
+          <div class="domain-index__item"><span class="mono">02</span><span>Вербальный</span></div>
+          <div class="domain-index__item"><span class="mono">03</span><span>Логический</span></div>
+          <div class="domain-index__item"><span class="mono">04</span><span>Пространственный</span></div>
+        </div>
       </section>
 
-      <section class="screen" id="test" hidden>
-        <div class="bar">
-          <div class="bar__meta">
-            <span id="counter">01 / 18</span>
-            <span id="timer">00:00</span>
-          </div>
-          <div class="bar__track"><div class="bar__fill" id="progress"></div></div>
+      <section class="screen test" id="test" hidden>
+        <div class="test__bar">
+          <span class="mono test__counter" id="counter">01 / 20</span>
+          <span class="test__domain" id="domain">Числовой</span>
+          <span class="mono test__timer" id="timer">00:00</span>
         </div>
-        <p class="domain" id="domain"></p>
-        <div class="prompt" id="prompt"></div>
-        <div class="options" id="options"></div>
-        <div class="actions">
-          <p class="error" id="testError" hidden></p>
-          <button class="btn" id="next" type="button" disabled>Дальше</button>
+        <div class="progress"><div class="progress__fill" id="progress"></div></div>
+
+        <div class="question-card" id="questionCard">
+          <div class="question__prompt" id="prompt"></div>
+          <div class="options" id="options"></div>
+        </div>
+
+        <div class="test__foot">
+          <span class="keyhint"><span class="mono">1–4</span> выбрать <span class="keyhint__sep">·</span> <span class="mono">Enter</span> дальше</span>
+          <button class="btn btn--primary" id="next" type="button" disabled>Дальше</button>
         </div>
       </section>
 
-      <section class="screen" id="result" hidden>
-        <p class="kicker">Результат</p>
-        <div class="score">
-          <div class="score__value" id="iq">—</div>
-          <div class="score__side">
-            <div class="score__label">коэффициент интеллекта</div>
-            <div class="score__ci" id="ci"></div>
-            <div class="score__pct" id="pct"></div>
-          </div>
+      <section class="screen calibration" id="calibration" hidden>
+        <div class="calibration__inner">
+          <p class="eyebrow">ОБРАБОТКА РЕЗУЛЬТАТА</p>
+          <h2 class="calibration__title">Калибровка профиля</h2>
+          <div class="calc-bar"><div class="calc-bar__fill" id="calcBar"></div></div>
+          <ol class="calc-stages" id="calcStages">
+            <li class="calc-stage" id="stage0"><span class="calc-stage__index mono">01</span><span>Расчет параметра θ (тета)...</span></li>
+            <li class="calc-stage" id="stage1"><span class="calc-stage__index mono">02</span><span>Калибровка по возрастной когорте...</span></li>
+            <li class="calc-stage" id="stage2"><span class="calc-stage__index mono">03</span><span>Построение доверительного интервала...</span></li>
+          </ol>
         </div>
-        <p class="verdict" id="verdict"></p>
-        <div class="meters" id="meters"></div>
-        <p class="facts" id="facts"></p>
-        <p class="note">Оценка построена по модели IRT с поправкой на угадывание и возрастными нормами. 95% интервал отражает точность измерения. Результат не является клиническим заключением.</p>
-        <div class="actions">
-          <button class="btn" id="again" type="button">Пройти заново</button>
+      </section>
+
+      <section class="screen result" id="result" hidden>
+        <header class="report-head">
+          <div>
+            <h2 class="report-head__title" id="resultHeading" tabindex="-1">Когнитивный профиль</h2>
+          </div>
+          <div class="report-head__meta mono">
+            <div>Профиль <span id="reportName">—</span></div>
+            <div id="reportDate">—</div>
+          </div>
+        </header>
+
+        <div class="report-grid">
+          <article class="score">
+            <p class="score__label">ОБЩИЙ БАЛЛ IQ</p>
+            <div class="score__value mono" id="iq">—</div>
+            <p class="score__pct" id="pct"></p>
+            <p class="score__verdict" id="verdict"></p>
+          </article>
+
+          <section class="domains-panel">
+            <div class="panel-head"><span>КОГНИТИВНЫЕ ДОМЕНЫ</span><span class="mono">ПРОЦЕНТИЛЬ</span></div>
+            <div class="domains" id="domains"></div>
+          </section>
+        </div>
+
+        <div class="report-foot">
+          <p class="mono report-foot__facts" id="facts"></p>
+          <div class="report-foot__actions">
+            <button class="btn btn--ghost" id="restart" type="button">Пройти заново</button>
+            <button class="btn btn--primary" id="saveReport" type="button">Сохранить отчет</button>
+          </div>
         </div>
       </section>
     </main>
-
-    <footer class="foot">
-      <span>Статическая версия</span>
-      <span>Расчёт выполняется в браузере</span>
-    </footer>
   </div>
-  <script type="module" src="./app.js"></script>
+
+  <dialog class="report-dialog" id="reportDialog">
+    <div class="report-dialog__head">
+      <div>
+        <p class="eyebrow">КАРТОЧКА ОТЧЕТА</p>
+        <h3 class="report-dialog__title">Готово к публикации</h3>
+      </div>
+      <button class="icon-btn" id="closeReport" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <canvas class="report-dialog__canvas" id="reportCanvas" width="1200" height="630"></canvas>
+    <div class="report-dialog__actions">
+      <a class="btn btn--ghost" href="https://t.me/dforek" target="_blank" rel="noopener noreferrer">t.me/dforek</a>
+      <button class="btn btn--primary" id="downloadReport" type="button">Скачать PNG</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>
