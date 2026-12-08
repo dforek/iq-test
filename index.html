@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Тест интеллекта</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <span class="masthead__title">Тест интеллекта</span>
+      <span class="masthead__meta">краткая форма · 15–20 заданий</span>
+    </header>
+
+    <main>
+      <section class="screen" id="intro">
+        <p class="kicker">Оценка общих способностей</p>
+        <h1 class="display">Проверка<br>интеллекта</h1>
+        <p class="lede">Задания на числа, слова, логику и пространственное мышление. Каждый запуск собирает новый набор вопросов. Прохождение занимает около пятнадцати минут.</p>
+        <form class="age" id="ageForm" novalidate>
+          <label class="age__label" for="age">Ваш возраст</label>
+          <div class="age__row">
+            <input id="age" name="age" type="number" min="5" max="90" inputmode="numeric" autocomplete="off" placeholder="18" required>
+            <button class="btn" type="submit">Начать</button>
+          </div>
+          <p class="hint">От возраста зависит сложность заданий и нормы оценки.</p>
+          <p class="error" id="introError" hidden></p>
+        </form>
+      </section>
+
+      <section class="screen" id="test" hidden>
+        <div class="bar">
+          <div class="bar__meta">
+            <span id="counter">01 / 18</span>
+            <span id="timer">00:00</span>
+          </div>
+          <div class="bar__track"><div class="bar__fill" id="progress"></div></div>
+        </div>
+        <p class="domain" id="domain"></p>
+        <div class="prompt" id="prompt"></div>
+        <div class="options" id="options"></div>
+        <div class="actions">
+          <p class="error" id="testError" hidden></p>
+          <button class="btn" id="next" type="button" disabled>Дальше</button>
+        </div>
+      </section>
+
+      <section class="screen" id="result" hidden>
+        <p class="kicker">Результат</p>
+        <div class="score">
+          <div class="score__value" id="iq">—</div>
+          <div class="score__side">
+            <div class="score__label">коэффициент интеллекта</div>
+            <div class="score__ci" id="ci"></div>
+            <div class="score__pct" id="pct"></div>
+          </div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <div class="meters" id="meters"></div>
+        <p class="facts" id="facts"></p>
+        <p class="note">Оценка построена по модели IRT с поправкой на угадывание и возрастными нормами. 95% интервал отражает точность измерения. Результат не является клиническим заключением.</p>
+        <div class="actions">
+          <button class="btn" id="again" type="button">Пройти заново</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Статическая версия</span>
+      <span>Расчёт выполняется в браузере</span>
+    </footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
